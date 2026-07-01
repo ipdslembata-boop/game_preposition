@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preposition Mega Test</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #13c2c2;
+            --success: #52c41a;
+            --error: #ff4d4f;
+            --dark: #262626;
+            --light: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .quiz-item {
+            background: #f9fbfd;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: #ff7875;
+            color: white;
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 1px solid #d9d9d9;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background: #f0f5ff;
+        }
+
+        .option-label input {
+            margin-right: 10px;
+        }
+
+        /* Status Styles setelah dicek */
+        .option-label.correct-ans {
+            background-color: #f6ffed !important;
+            border-color: var(--success) !important;
+            color: #389e0d;
+            font-weight: bold;
+        }
+
+        .option-label.wrong-ans {
+            background-color: #fff1f0 !important;
+            border-color: var(--error) !important;
+            color: #cf1322;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e8e8e8;
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(74, 111, 165, 0.3);
+        }
+
+        .btn-submit:hover {
+            background-color: #36588a;
+        }
+
+        .result-box {
+            display: none;
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .score-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Preposition Mega Test</h1>
+        <p class="subtitle">Pilihlah arti yang paling tepat untuk masing-masing preposisi di bawah ini!</p>
+        
+        <form id="quizForm">
+            <div id="megaQuizContainer">
+                <!-- Semua soal otomatis di-generate di sini -->
+            </div>
+
+            <div class="submit-section">
+                <button type="button" class="btn-submit" onclick="checkAllAnswers()">Periksa Hasil Jawaban</button>
+            </div>
+        </form>
+
+        <div id="resultBox" class="result-box">
+            <h2>Hasil Ujian Anda</h2>
+            <div class="score-text" id="scoreDisplay">0 / 100</div>
+            <p id="feedbackDisplay"></p>
+        </div>
+    </div>
+
+    <script>
+        // Database lengkap seluruh 99 preposisi dari gambar
+        const prepositionData = [
+            { word: "aboard", translation: "di atas / naik (kapal, pesawat, kereta)", conj: false },
+            { word: "about", translation: "tentang / mengenai / sekitar", conj: false },
+            { word: "above", translation: "di atas (tidak menyentuh langsung)", conj: false },
+            { word: "absent", translation: "tanpa / tidak hadir", conj: false },
+            { word: "according to", translation: "menurut / berdasarkan", conj: false },
+            { word: "across", translation: "di seberang / melintasi", conj: false },
+            { word: "after*", translation: "setelah / sesudah", conj: true },
+            { word: "against", translation: "melawan / menentang / bersandar pada", conj: false },
+            { word: "ahead of", translation: "di depan / lebih maju dari", conj: false },
+            { word: "all over", translation: "di seluruh / di semua bagian", conj: false },
+            { word: "along", translation: "di sepanjang", conj: false },
+            { word: "alongside", translation: "di samping / berdampingan dengan", conj: false },
+            { word: "amid / amidst", translation: "di tengah-tengah / di antara (kondisi)", conj: false },
+            { word: "among", translation: "di antara (lebih dari dua objek)", conj: false },
+            { word: "around", translation: "di sekitar / sekeliling", conj: false },
+            { word: "as*", translation: "sebagai / seperti", conj: true },
+            { word: "as of", translation: "per / sejak (waktu tertentu)", conj: false },
+            { word: "as to", translation: "mengenai / tentang", conj: false },
+            { word: "aside", translation: "di samping / terlepas dari", conj: false },
+            { word: "astride", translation: "dengan kaki mengangkang di atas", conj: false },
+            { word: "at", translation: "di (lokasi atau waktu spesifik)", conj: false },
+            { word: "away from", translation: "jauh dari", conj: false },
+            { word: "bar", translation: "kecuali / selain", conj: false },
+            { word: "barring", translation: "jika tidak ada / mengecualikan", conj: false },
+            { word: "because of", translation: "karena / disebabkan oleh", conj: false },
+            { word: "before*", translation: "sebelum", conj: true },
+            { word: "behind", translation: "di belakang", conj: false },
+            { word: "below", translation: "di bawah", conj: false },
+            { word: "beneath", translation: "di bawah / di lantai bawah", conj: false },
+            { word: "beside", translation: "di samping / di sebelah", conj: false },
+            { word: "besides", translation: "selain / di samping itu", conj: false },
+            { word: "between", translation: "di antara (biasanya dua objek)", conj: false },
+            { word: "beyond", translation: "di luar / melampaui", conj: false },
+            { word: "but", translation: "kecuali", conj: false },
+            { word: "by", translation: "oleh / dengan / menjelang", conj: false },
+            { word: "by the time of", translation: "pada waktu / menjelang terjadinya", conj: false },
+            { word: "circa", translation: "sekitar (biasanya untuk tahun/sejarah)", conj: false },
+            { word: "close by", translation: "dekat dengan", conj: false },
+            { word: "close to", translation: "dekat dengan", conj: false },
+            { word: "concerning", translation: "mengenai / tentang", conj: false },
+            { word: "considering", translation: "menimbang / mengingat", conj: false },
+            { word: "despite", translation: "meskipun / walaupun", conj: false },
+            { word: "down", translation: "di bawah / sepanjang / menuruni", conj: false },
+            { word: "due to", translation: "karena / disebabkan oleh", conj: false },
+            { word: "during", translation: "selama / sepanjang waktu kejadian", conj: false },
+            { word: "except", translation: "kecuali", conj: false },
+            { word: "except for", translation: "kecuali untuk / jika bukan karena", conj: false },
+            { word: "excepting", translation: "mengecualikan / dengan pengecualian", conj: false },
+            { word: "excluding", translation: "tidak termasuk / mengecualikan", conj: false },
+            { word: "failing", translation: "jika tidak ada / gagal", conj: false },
+            { word: "for*", translation: "selama (durasi) / untuk", conj: true },
+            { word: "for all", translation: "meskipun / walaupun (despite)", conj: false },
+            { word: "from", translation: "dari", conj: false },
+            { word: "given", translation: "meningkat / menimbang", conj: false },
+            { word: "in", translation: "di / di dalam", conj: false },
+            { word: "in between", translation: "di antara / di tengah-tengah", conj: false },
+            { word: "in front of", translation: "di depan", conj: false },
+            { word: "in keeping with", translation: "sesuai dengan / selaras dengan", conj: false },
+            { word: "in place of", translation: "sebagai pengganti", conj: false },
+            { word: "in spite of", translation: "mengenai / walaupun", conj: false },
+            { word: "in view of", translation: "mengingat / karena", conj: false },
+            { word: "including", translation: "termasuk", conj: false },
+            { word: "inside", translation: "di dalam", conj: false },
+            { word: "instead of", translation: "alih-alih / sebagai pengganti", conj: false },
+            { word: "into", translation: "ke dalam", conj: false },
+            { word: "less", translation: "kurang / minus", conj: false },
+            { word: "like", translation: "seperti / mirip", conj: false },
+            { word: "minus", translation: "kurang / tanpa", conj: false },
+            { word: "near", translation: "dekat", conj: false },
+            { word: "near to", translation: "dekat dengan", conj: false },
+            { word: "next to", translation: "di sebelah / di samping", conj: false },
+            { word: "notwithstanding", translation: "meksipun / walaupun", conj: false },
+            { word: "of", translation: "dari / tentang", conj: false },
+            { word: "off", translation: "lepas dari / keluar dari", conj: false },
+            { word: "on", translation: "di atas (menempel permukaan)", conj: false },
+            { word: "on top of", translation: "di atas / selain dari", conj: false },
+            { word: "onto", translation: "ke atas / menuju ke atas", conj: false },
+            { word: "opposite", translation: "di seberang / berlawanan dengan", conj: false },
+            { word: "other than", translation: "selain dari / kecuali", conj: false },
+            { word: "out", translation: "keluar", conj: false },
+            { word: "out of", translation: "keluar dari / dari dalam", conj: false },
+            { word: "outside", translation: "di luar", conj: false },
+            { word: "over", translation: "di atas / melampaui / lebih dari", conj: false },
+            { word: "past", translation: "melewati / lewat dari", conj: false },
+            { word: "pending", translation: "menjelang / sambil menunggu", conj: false },
+            { word: "per", translation: "per / setiap", conj: false },
+            { word: "plus", translation: "ditambah dengan / beserta", conj: false },
+            { word: "regarding", translation: "mengenai / perihal", conj: false },
+            { word: "respecting", translation: "mengenai / berkenaan dengan", conj: false },
+            { word: "round", translation: "mengelilingi / di sekitar", conj: false },
+            { word: "save", translation: "kecuali / selain", conj: false },
+            { word: "saving", translation: "kecuali / dengan mengecualikan", conj: false },
+            { word: "similar to", translation: "mirip dengan / serupa dengan", conj: false },
+            { word: "since*", translation: "sejak / karena", conj: true },
+            { word: "than", translation: "daripada (perbandingan)", conj: false },
+            { word: "thanks to", translation: "berkat / karena", conj: false },
+            { word: "through", translation: "melalui / lewat", conj: false },
+            { word: "throughout", translation: "di seluruh / sepanjang", conj: false },
+            { word: "till", translation: "sampai / hingga", conj: false },
+            { word: "to", translation: "ke / kepada / sampai", conj: false },
+            { word: "toward / towards", translation: "menuju / ke arah", conj: false },
+            { word: "under", translation: "di bawah", conj: false },
+            { word: "underneath", translation: "di bawah / di bagian bawah", conj: false },
+            { word: "unlike", translation: "tidak seperti / berbeda dengan", conj: false },
+            { word: "until*", translation: "sampai / hingga", conj: true }
+        ];
+
+        // Membangun daftar pertanyaan langsung di halaman web
+        function buildQuiz() {
+            const container = document.getElementById('megaQuizContainer');
+            container.innerHTML = '';
+
+            prepositionData.forEach((item, index) => {
+                // Generate opsi acak (1 benar, 3 salah)
+                let options = [item.translation];
+                let wrongAnswers = prepositionData
+                    .filter(p => p.translation !== item.translation)
+                    .map(p => p.translation)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+                
+                options = options.concat(wrongAnswers).sort(() => 0.5 - Math.random());
+
+                // Membuat elemen HTML kuesioner
+                const quizItem = document.createElement('div');
+                quizItem.className = 'quiz-item';
+                quizItem.setAttribute('data-correct', item.translation);
+
+                const questionText = document.createElement('div');
+                questionText.className = 'question';
+                questionText.innerHTML = `${index + 1}. What does <strong>"${item.word}"</strong> mean?`;
+                
+                if (item.conj) {
+                    questionText.innerHTML += ` <span class="badge">*Conjunction</span>`;
+                }
+                quizItem.appendChild(questionText);
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+
+                options.forEach(opt => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `question_${index}`;
+                    radio.value = opt;
+                    
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(opt));
+                    optionsContainer.appendChild(label);
+                });
+
+                quizItem.appendChild(optionsContainer);
+                container.appendChild(quizItem);
+            });
+        }
+
+        // Memeriksa lembar jawaban secara menyeluruh
+        function checkAllAnswers() {
+            const quizItems = document.querySelectorAll('.quiz-item');
+            let totalCorrect = 0;
+            const totalQuestions = quizItems.length;
+
+            quizItems.forEach((item, index) => {
+                const correctAns = item.getAttribute('data-correct');
+                const selectedRadio = document.querySelector(`input[name="question_${index}"]:checked`);
+                const allLabels = item.querySelectorAll('.option-label');
+
+                // Reset class warna terlebih dahulu
+                allLabels.forEach(lbl => {
+                    lbl.classList.remove('correct-ans', 'wrong-ans');
+                    lbl.querySelector('input').disabled = true; // Kunci input setelah cek
+                });
+
+                if (selectedRadio) {
+                    const userAns = selectedRadio.value;
+                    if (userAns === correctAns) {
+                        totalCorrect++;
+                        selectedRadio.parentElement.classList.add('correct-ans');
+                    } else {
+                        selectedRadio.parentElement.classList.add('wrong-ans');
+                        // Tunjukkan mana yang benar
+                        allLabels.forEach(lbl => {
+                            if (lbl.innerText.trim() === correctAns) {
+                                lbl.classList.add('correct-ans');
+                            }
+                        });
+                    }
+                } else {
+                    // Jika tidak dijawab, tetap tunjukkan yang benar
+                    allLabels.forEach(lbl => {
+                        if (lbl.innerText.trim() === correctAns) {
+                            lbl.classList.add('correct-ans');
+                        }
+                    });
+                }
+            });
+
+            // Menghitung & Menampilkan Skor Akhir
+            const finalScore = Math.round((totalCorrect / totalQuestions) * 100);
+            const resultBox = document.getElementById('resultBox');
+            
+            document.getElementById('scoreDisplay').innerText = `${totalCorrect} / ${totalQuestions} Benar (Skor: ${finalScore})`;
+            
+            let feedback = "";
+            if(finalScore === 100) feedback = "🥇 Sempurna! Anda luar biasa menguasai semua materi ini!";
+            else if(finalScore >= 75) feedback = "✨ Hebat! Pemahaman struktur preposisi Anda sudah sangat kuat.";
+            else if(finalScore >= 50) feedback = "📚 Cukup baik, silakan pelajari kembali koreksi warna merah di atas.";
+            else feedback = "✏️ Jangan berkecil hati, jadikan lembar koreksi di atas sebagai bahan evaluasi!";
+            
+            document.getElementById('feedbackDisplay').innerText = feedback;
+            resultBox.style.display = 'block';
+
+            // Scroll otomatis ke kotak skor hasil akhir
+            resultBox.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Muat semua soal secara otomatis saat pertama kali dibuka
+        window.onload = buildQuiz;
+    </script>
+</body>
+</html>
